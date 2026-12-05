@@ -9,6 +9,8 @@ from search_engine.data import load_corpus, load_queries
 from search_engine.retrieval import SearchEngine
 
 def metrics(ranked, relevant, k):
+    if type(k) is not int or k<1 or any(type(g) is not int or g<0 for g in relevant.values()):
+        raise ValueError("invalid cutoff or relevance grades")
     ranked = list(dict.fromkeys(ranked))[:k]
     positive = {d for d,g in relevant.items() if g>0}
     if not positive:

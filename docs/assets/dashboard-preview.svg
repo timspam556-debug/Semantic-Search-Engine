@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="460" viewBox="0 0 1200 460">
+<rect width="1200" height="460" rx="16" fill="#101827"/>
+<g font-family="Arial,sans-serif">
+<text x="36" y="37" font-size="16" fill="#72e3cd" font-weight="bold">BEIR SCIFACT / FULL HELD-OUT TEST</text>
+<text x="36" y="85" font-size="36" fill="#e5edf8" font-weight="bold">Neural retrieval benchmark</text>
+<text x="36" y="119" font-size="18" fill="#aabbd0" font-weight="normal">5,183 documents · 300 queries · NDCG@10</text>
+<text x="36" y="182" font-size="20" fill="#e5edf8" font-weight="normal">BM25</text>
+<rect x="292" y="158" width="710" height="30" rx="6" fill="#29394d"/><rect x="292" y="158" width="471.91" height="30" rx="6" fill="#647d9c"/>
+<text x="1020" y="181" font-size="22" fill="#e5edf8" font-weight="bold">0.665</text>
+<text x="36" y="233" font-size="20" fill="#e5edf8" font-weight="normal">MiniLM dense</text>
+<rect x="292" y="209" width="710" height="30" rx="6" fill="#29394d"/><rect x="292" y="209" width="458.01" height="30" rx="6" fill="#647d9c"/>
+<text x="1020" y="232" font-size="22" fill="#e5edf8" font-weight="bold">0.645</text>
+<text x="36" y="284" font-size="20" fill="#e5edf8" font-weight="normal">RRF hybrid</text>
+<rect x="292" y="260" width="710" height="30" rx="6" fill="#29394d"/><rect x="292" y="260" width="487.43" height="30" rx="6" fill="#647d9c"/>
+<text x="1020" y="283" font-size="22" fill="#e5edf8" font-weight="bold">0.687</text>
+<text x="36" y="335" font-size="20" fill="#e5edf8" font-weight="normal">RRF / pool 50</text>
+<rect x="292" y="311" width="710" height="30" rx="6" fill="#29394d"/><rect x="292" y="311" width="490.55" height="30" rx="6" fill="#647d9c"/>
+<text x="1020" y="334" font-size="22" fill="#e5edf8" font-weight="bold">0.691</text>
+<text x="36" y="386" font-size="20" fill="#e5edf8" font-weight="normal">Pairwise LTR</text>
+<rect x="292" y="362" width="710" height="30" rx="6" fill="#29394d"/><rect x="292" y="362" width="504.83" height="30" rx="6" fill="#38bca7"/>
+<text x="1020" y="385" font-size="22" fill="#e5edf8" font-weight="bold">0.711</text>
+<text x="36" y="439" font-size="16" fill="#aabbd0" font-weight="normal">Exploratory evaluation · no production SLA · scores from committed reports</text>
+</g></svg>

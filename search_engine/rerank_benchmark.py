@@ -9,6 +9,7 @@ from search_engine.retrieval import BM25,rank
 from search_engine.evaluate import metrics
 
 def run(root, model, count=50, pool=20, k=10):
+    if type(count) is not int or count<1 or not 1<=k<=pool:raise ValueError("invalid evaluation size")
     from sentence_transformers import CrossEncoder
     docs,cases=load(root,"test");ids=[d.id for d in docs]
     rng=np.random.default_rng(42)

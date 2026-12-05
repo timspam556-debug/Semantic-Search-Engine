@@ -17,9 +17,13 @@
 
 **Best observed full-test result:** NDCG@10 0.711, Recall@10 0.832 using MiniLM + pairwise LTR.
 
-[Benchmark dashboard](docs/dashboard.html) · [Architecture](docs/architecture.md) · [API reference](docs/api.md)
+[Benchmark dashboard](docs/dashboard.html) · [Architecture](docs/architecture.md) · [API reference](docs/api.md) · [Release review](docs/review.md)
+
+![Full-test benchmark preview](docs/assets/dashboard-preview.svg)
 
 ## Architecture
+
+![Retrieval pipeline overview](docs/assets/architecture.svg)
 
 ```mermaid
 flowchart TD
@@ -30,7 +34,7 @@ flowchart TD
  D --> F
  F --> R[Optional cross-encoder]
  R --> O[Ranked results]
- F --> L[Pairwise LTR experiment]
+ F --> L[Pairwise LTR]
  L --> O
 ```
 
@@ -54,7 +58,7 @@ curl 'http://127.0.0.1:8080/search?q=card%20fraud&mode=hybrid&k=5&category=secur
 
 ## Real benchmark: BEIR SciFact
 
-Download the official [BEIR SciFact](https://huggingface.co/datasets/BeIR/scifact) split, derived from [SciFact](https://github.com/allenai/scifact). Raw dataset files are not committed. The loader verifies qrels and separates the 809 training queries from 300 held-out queries. Pairwise LTR uses only training judgments; index construction uses the fixed corpus.
+Download the official [BEIR SciFact](https://huggingface.co/datasets/BeIR/scifact) split, derived from [SciFact](https://github.com/allenai/scifact). Raw dataset files are not committed. The loader verifies qrels and uses the official 809 training and 300 test query IDs. The review found two exact normalized query texts shared across these splits; see the overlap audit below. Pairwise LTR uses only training judgments; index construction uses the fixed corpus.
 
 ```sh
 python -m search_engine.download
@@ -65,7 +69,8 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2 python -m search_engine.benchmark
 |---|---:|---:|---:|
 | BM25 | .665 | .785 | .633 |
 | LSA dense | .266 | .400 | .230 |
-| RRF hybrid (LSA) | .442 | .642 | .387 |
+| RRF hybrid (LSA), pool 100 | .442 | .642 | .387 |
+| RRF hybrid (LSA), pool 50 | .456 | .667 | .399 |
 | Pairwise LTR (LSA) | .659 | .786 | .624 |
 
 The offline LSA baseline and its fusion are weaker than BM25 on this corpus. LTR improves fusion but does not beat BM25 in NDCG; no improvement claim is made. Exact results and SHA-256 dataset fingerprints: [results/scifact.json](results/scifact.json).
@@ -88,10 +93,11 @@ On the full 300-query SciFact test split, replacing LSA with pretrained MiniLM p
 |---|---:|---:|---:|
 | BM25 | .665 | .785 | .633 |
 | MiniLM dense | .645 | .783 | .605 |
-| RRF hybrid (MiniLM) | .687 | .818 | .648 |
+| RRF hybrid (MiniLM), pool 100 | .687 | .818 | .648 |
+| RRF hybrid (MiniLM), pool 50 | .691 | .830 | .651 |
 | **Pairwise LTR (MiniLM)** | **.711** | **.832** | **.676** |
 
-The trained ranker improves NDCG by 0.046 absolute versus BM25 on this test split; no significance claim is made. See [results/scifact-neural.json](results/scifact-neural.json).
+The trained ranker improves NDCG by 0.046 absolute versus BM25 on this test split. Against RRF with the same pool size of 50, the paired difference is +0.020, with a 95% query-bootstrap interval [0.003, 0.036]. This retrospective comparison does not establish generalization to new datasets. See [results/scifact-neural.json](results/scifact-neural.json).
 
 The cross-encoder demo was validated on 24 synthetic documents and 16 queries. On a fixed random subset of 50 SciFact test queries, reranking the top 20 BM25 candidates produced:
 
@@ -101,6 +107,12 @@ The cross-encoder demo was validated on 24 synthetic documents and 16 queries. O
 | Cross-encoder | .705 | .793 | .698 |
 
 The paired bootstrap 95% interval for the NDCG difference is [-0.001, 0.136], so a reliable improvement is not established. This subset is not comparable to the full test averages. See [results/rerank.json](results/rerank.json). The neural models are pretrained, not fine-tuned in this project.
+
+## Evaluation audit
+
+The official train/test IDs do not overlap, but two test query texts exactly match training queries after case-folding and trimming. The full-test numbers above therefore remain exploratory. Use `--exclude-overlap` to evaluate only the 298 non-overlapping test queries without altering the original training set. The measured offline clean-subset results are in [results/scifact-clean.json](results/scifact-clean.json); BM25 NDCG@10 is 0.666 and LSA-LTR is 0.660. [The overlap report](results/overlap.json) gives rigorous worst-/best-case bounds on the non-overlapping means from the official aggregate metrics; these are not measured confidence intervals. For the neural LTR model, NDCG on the 298 non-overlapping queries is bounded by [0.709, 0.716]; the exact clean neural score has not been measured in this review.
+
+The audit also adds a matched RRF candidate depth of 50 and paired query bootstrap to the full-test reports. The official test set has already been examined several times; the audit is retrospective and not an untouched independent confirmation experiment. See [release review](docs/review.md).
 
 ## FAISS: exact vs approximate search
 

@@ -10,33 +10,56 @@
   "train_queries": 809,
   "test_queries": 300,
   "k": 10,
-  "dense_backend": "sentence-transformers/all-MiniLM-L6-v2",
+  "dense_backend": "sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
   "reranker": null,
   "methods": {
     "bm25": {
       "ndcg": 0.6646598637127541,
       "recall": 0.7849444444444444,
       "mrr": 0.6327804232804233,
-      "p95_ms": 57.12049425005717
+      "p95_ms": 94.84681615010687
     },
     "dense": {
       "ndcg": 0.6450816521455774,
       "recall": 0.7833333333333333,
       "mrr": 0.6047248677248678,
-      "p95_ms": 33.02930539978207
+      "p95_ms": 18.4786964996647
     },
     "hybrid": {
       "ndcg": 0.6865246195512299,
       "recall": 0.8178888888888889,
       "mrr": 0.6484497354497355,
-      "p95_ms": 76.0648721503003
+      "p95_ms": 81.48215535006784
+    },
+    "hybrid_pool50": {
+      "ndcg": 0.690913032974003,
+      "recall": 0.8295555555555556,
+      "mrr": 0.6506375661375662,
+      "p95_ms": 82.40207674994053
     },
     "pairwise_ltr": {
       "ndcg": 0.7110294454036235,
       "recall": 0.8322222222222223,
       "mrr": 0.6762804232804233,
-      "p95_ms": 78.14919545021439
+      "p95_ms": 83.74735005022559
     }
   },
-  "dense_model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+  "candidate_pool": {
+    "bm25": 100,
+    "dense": 100,
+    "hybrid": 100,
+    "hybrid_pool50": 50,
+    "pairwise_ltr": 50
+  },
+  "paired_ltr_vs_matched_rrf_ndcg_95ci": [
+    0.0034672732130252965,
+    0.036416877153901156
+  ],
+  "overlap_audit": {
+    "normalized_exact_duplicate_test_ids": [
+      "1292",
+      "870"
+    ],
+    "excluded": false
+  }
 }

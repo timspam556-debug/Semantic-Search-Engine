@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320">
+<rect width="1200" height="320" rx="16" fill="#101827"/>
+<g font-family="Arial,sans-serif" font-size="19" fill="#e5edf8" text-anchor="middle">
+<g fill="#1b283c" stroke="#3e7180" stroke-width="2">
+<rect x="35" y="126" width="160" height="70" rx="10"/><rect x="245" y="126" width="160" height="70" rx="10"/>
+<rect x="460" y="50" width="160" height="70" rx="10"/><rect x="460" y="202" width="160" height="70" rx="10"/>
+<rect x="675" y="126" width="160" height="70" rx="10"/><rect x="890" y="126" width="275" height="70" rx="10"/>
+</g>
+<g fill="none" stroke="#72e3cd" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<path d="M195 161H245m-8-6 8 6-8 6M405 161H430V85H460m-8-6 8 6-8 6M430 161V237H460m-8-6 8 6-8 6M620 85H650V161H675m-8-6 8 6-8 6M620 237H650V161M835 161H890m-8-6 8 6-8 6"/>
+</g>
+<text x="115" y="168">Query</text><text x="325" y="155">SQLite</text><text x="325" y="177" font-size="15">candidate filter</text>
+<text x="540" y="92">BM25</text><text x="540" y="231">Dense</text><text x="540" y="253" font-size="15">MiniLM / LSA</text>
+<text x="755" y="168">RRF</text><text x="1027" y="155">Ranked results</text><text x="1027" y="177" font-size="15">optional LTR / cross-encoder</text>
+<text x="600" y="302" fill="#93bac8" font-size="15">Offline index · positive-score candidates · independent ranking modes</text></g></svg>

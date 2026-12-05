@@ -11,6 +11,7 @@ def run(root="data/external/scifact",k=10):
     import faiss
     faiss.omp_set_num_threads(1)
     docs,cases=load(root,"test")
+    if type(k) is not int or not 1<=k<=len(docs):raise ValueError("invalid k")
     encoder=LatentEncoder([d.full_text for d in docs])
     x=np.ascontiguousarray(encoder.vectors,dtype=np.float32)
     q=np.ascontiguousarray(normalize(encoder.svd.transform(encoder.vectorizer.transform([c["query"] for c in cases]))),dtype=np.float32)

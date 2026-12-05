@@ -96,7 +96,7 @@ class SearchEngine:
     def __init__(self, docs, neural_model=None, reranker_model=None):
         self.docs = tuple(docs)
         self.ids = [d.id for d in self.docs]
-        if not self.docs or len(set(self.ids)) != len(self.docs):
+        if not self.docs or any(not isinstance(d.id,str) or not d.id or not all(isinstance(v,str) for v in (d.title,d.text,d.category)) for d in self.docs) or len(set(self.ids)) != len(self.docs):
             raise ValueError("documents must have unique IDs")
         self.metadata = MetadataIndex(self.docs)
         texts = [d.full_text for d in self.docs]
@@ -113,9 +113,13 @@ class SearchEngine:
             raise ValueError("query must contain 1–1000 characters")
         if type(k) is not int or not 1<=k<=100 or type(pool) is not int or not k<=pool<=1000:
             raise ValueError("invalid result count")
+        if category is not None and (not isinstance(category,str) or len(category)>200):
+            raise ValueError("invalid category")
         if mode not in {"bm25", "dense", "hybrid"}:
             raise ValueError("unknown retrieval mode")
         allowed = self.metadata.allowed(category)
+        if not allowed:
+            return []
         lists = []
         for name, encoder in (("bm25",self.lexical),("dense",self.dense)):
             if mode in (name,"hybrid"):
