@@ -80,7 +80,14 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2 python -m search_engine.benchmark --neu
 python -m search_engine.rerank_benchmark
 ```
 
-The cross-encoder demo was validated on 24 synthetic documents and 16 queries; the subset benchmark uses a deterministic sample of real test queries. The neural models are pretrained, not fine-tuned in this project.
+The cross-encoder demo was validated on 24 synthetic documents and 16 queries. On a fixed random subset of 50 SciFact test queries, reranking the top 20 BM25 candidates produced:
+
+| Method | NDCG@10 | Recall@10 | MRR@10 |
+|---|---:|---:|---:|
+| BM25 (subset) | .642 | .757 | .624 |
+| Cross-encoder | .705 | .793 | .698 |
+
+The paired bootstrap 95% interval for the NDCG difference is [-0.001, 0.136], so a reliable improvement is not established. This subset is not comparable to the full test averages. See [results/rerank.json](results/rerank.json). The neural models are pretrained, not fine-tuned in this project.
 
 ## FAISS: exact vs approximate search
 
