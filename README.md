@@ -15,6 +15,8 @@
 |---:|---:|---:|
 | 5,183 | 809 | 300 |
 
+**Best observed full-test result:** NDCG@10 0.711, Recall@10 0.832 using MiniLM + pairwise LTR.
+
 [Benchmark dashboard](docs/dashboard.html) · [Architecture](docs/architecture.md) · [API reference](docs/api.md)
 
 ## Architecture
@@ -79,6 +81,17 @@ python -m search_engine.evaluate --neural-model sentence-transformers/all-MiniLM
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2 python -m search_engine.benchmark --neural sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41 --output results/scifact-neural.json
 python -m search_engine.rerank_benchmark
 ```
+
+On the full 300-query SciFact test split, replacing LSA with pretrained MiniLM produced:
+
+| Method | NDCG@10 | Recall@10 | MRR@10 |
+|---|---:|---:|---:|
+| BM25 | .665 | .785 | .633 |
+| MiniLM dense | .645 | .783 | .605 |
+| RRF hybrid (MiniLM) | .687 | .818 | .648 |
+| **Pairwise LTR (MiniLM)** | **.711** | **.832** | **.676** |
+
+The trained ranker improves NDCG by 0.046 absolute versus BM25 on this test split; no significance claim is made. See [results/scifact-neural.json](results/scifact-neural.json).
 
 The cross-encoder demo was validated on 24 synthetic documents and 16 queries. On a fixed random subset of 50 SciFact test queries, reranking the top 20 BM25 candidates produced:
 

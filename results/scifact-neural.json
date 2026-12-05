@@ -1,0 +1,42 @@
+{
+  "dataset": "BEIR SciFact",
+  "fingerprints": {
+    "corpus.jsonl": "dec31c8182f3d744c7d2c09423756fd1d17cbef75808db13ba01cc0aab4d1ac6",
+    "qrels/test.tsv": "0864bb985e0ca2367ba217977e72004d549054b2b06666ed9d4825ac7c21284c",
+    "qrels/train.tsv": "a53f2114831916c096b6c37d9e54da68cef4efdcdbd5ed46533601af972acf1d",
+    "queries.jsonl": "8ff84a7c903f722981cd8d595c022660140c51867b27608a6d4910db86080313"
+  },
+  "corpus_size": 5183,
+  "train_queries": 809,
+  "test_queries": 300,
+  "k": 10,
+  "dense_backend": "sentence-transformers/all-MiniLM-L6-v2",
+  "reranker": null,
+  "methods": {
+    "bm25": {
+      "ndcg": 0.6646598637127541,
+      "recall": 0.7849444444444444,
+      "mrr": 0.6327804232804233,
+      "p95_ms": 57.12049425005717
+    },
+    "dense": {
+      "ndcg": 0.6450816521455774,
+      "recall": 0.7833333333333333,
+      "mrr": 0.6047248677248678,
+      "p95_ms": 33.02930539978207
+    },
+    "hybrid": {
+      "ndcg": 0.6865246195512299,
+      "recall": 0.8178888888888889,
+      "mrr": 0.6484497354497355,
+      "p95_ms": 76.0648721503003
+    },
+    "pairwise_ltr": {
+      "ndcg": 0.7110294454036235,
+      "recall": 0.8322222222222223,
+      "mrr": 0.6762804232804233,
+      "p95_ms": 78.14919545021439
+    }
+  },
+  "dense_model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+}
