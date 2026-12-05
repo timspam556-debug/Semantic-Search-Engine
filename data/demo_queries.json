@@ -1,0 +1,106 @@
+[
+  {
+    "query": "a shop charged me twice",
+    "relevance": {
+      "duplicate": 3,
+      "charge": 1
+    }
+  },
+  {
+    "query": "money sent to another bank has not arrived",
+    "relevance": {
+      "transfer": 3
+    }
+  },
+  {
+    "query": "how long does a returned purchase take",
+    "relevance": {
+      "refund": 3,
+      "card": 1
+    }
+  },
+  {
+    "query": "can I stop someone using my missing card",
+    "relevance": {
+      "freeze": 3,
+      "fraud": 2
+    }
+  },
+  {
+    "query": "a text message asks for a secret code",
+    "relevance": {
+      "phishing": 3,
+      "2fa": 1
+    }
+  },
+  {
+    "query": "remove a phone I do not recognize",
+    "relevance": {
+      "device": 3
+    }
+  },
+  {
+    "query": "forgot credentials to sign in",
+    "relevance": {
+      "password": 3
+    }
+  },
+  {
+    "query": "earn returns on money kept in the bank",
+    "relevance": {
+      "interest": 3,
+      "deposit": 2
+    }
+  },
+  {
+    "query": "save enough for a future trip",
+    "relevance": {
+      "goal": 3,
+      "budget": 1
+    }
+  },
+  {
+    "query": "obtain history of transactions last month",
+    "relevance": {
+      "statement": 3
+    }
+  },
+  {
+    "query": "find passages with similar meaning",
+    "relevance": {
+      "embedding": 3,
+      "index": 1
+    }
+  },
+  {
+    "query": "ranking based on frequency of words",
+    "relevance": {
+      "bm25": 3
+    }
+  },
+  {
+    "query": "jointly score a search query and candidate document",
+    "relevance": {
+      "rerank": 3
+    }
+  },
+  {
+    "query": "speed up vector similarity lookup",
+    "relevance": {
+      "index": 3,
+      "embedding": 1
+    }
+  },
+  {
+    "query": "detect distribution changes after deployment",
+    "relevance": {
+      "drift": 3
+    }
+  },
+  {
+    "query": "group model requests to reduce overhead",
+    "relevance": {
+      "latency": 3
+    }
+  }
+]

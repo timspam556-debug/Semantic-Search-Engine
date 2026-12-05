@@ -1,0 +1,24 @@
+{"id": "card", "title": "Card payment reversed", "text": "A merchant authorization can be cancelled before settlement. Funds return to the available balance.", "category": "payments"}
+{"id": "transfer", "title": "Bank transfer pending", "text": "Interbank money transfer processing may take several business days; inspect transaction status.", "category": "payments"}
+{"id": "duplicate", "title": "Duplicate card charge", "text": "Two debits for the same purchase can be disputed with the merchant or support team.", "category": "payments"}
+{"id": "refund", "title": "Merchant refund", "text": "A shop sends funds back after a returned purchase; processing time depends on settlement.", "category": "payments"}
+{"id": "limits", "title": "Transfer limits", "text": "Daily outgoing payments and money transfer caps can be managed in account settings.", "category": "payments"}
+{"id": "charge", "title": "Chargeback process", "text": "Dispute a completed card transaction by supplying receipts and evidence of the merchant issue.", "category": "payments"}
+{"id": "phishing", "title": "Recognize phishing", "text": "Fraudsters impersonate support using malicious links and requests for verification codes.", "category": "security"}
+{"id": "freeze", "title": "Freeze a lost card", "text": "Temporarily block payment cards after loss or theft to prevent unauthorized transactions.", "category": "security"}
+{"id": "password", "title": "Reset account password", "text": "Recover access using verified contact information; never share one-time codes.", "category": "security"}
+{"id": "device", "title": "Manage trusted devices", "text": "Review signed-in sessions and revoke unfamiliar device access.", "category": "security"}
+{"id": "fraud", "title": "Report unauthorized payments", "text": "If unexplained debits appear, block the card and promptly contact official customer support.", "category": "security"}
+{"id": "2fa", "title": "Two-factor authentication", "text": "A second verification factor protects access even if the password is compromised.", "category": "security"}
+{"id": "interest", "title": "Savings interest", "text": "Interest accrues on an eligible account balance at an annual percentage rate.", "category": "savings"}
+{"id": "deposit", "title": "Fixed-term deposit", "text": "Lock funds for a specified term; early withdrawal may reduce interest.", "category": "savings"}
+{"id": "budget", "title": "Monthly budgeting", "text": "Track spending by category and reserve money for recurring expenses.", "category": "savings"}
+{"id": "goal", "title": "Savings goals", "text": "Set aside regular contributions toward a target amount and monitor progress.", "category": "savings"}
+{"id": "statement", "title": "Account statement", "text": "Download a monthly list of balances, transactions, and account activity.", "category": "savings"}
+{"id": "cash", "title": "Cash withdrawal", "text": "An ATM dispenses cash from an available balance; withdrawal limits and fees may apply.", "category": "savings"}
+{"id": "embedding", "title": "Text embeddings", "text": "Represent sentences as dense vectors; cosine similarity measures semantic proximity.", "category": "technology"}
+{"id": "bm25", "title": "Lexical retrieval", "text": "BM25 ranks documents using term frequency, inverse document frequency, and length normalization.", "category": "technology"}
+{"id": "rerank", "title": "Neural reranking", "text": "A cross encoder jointly processes the query and passage to estimate relevance.", "category": "technology"}
+{"id": "index", "title": "Approximate nearest neighbors", "text": "Vector indexes accelerate similarity search using approximate graph traversal.", "category": "technology"}
+{"id": "drift", "title": "Model drift monitoring", "text": "Compare feature distributions across time windows and monitor quality on delayed labels.", "category": "technology"}
+{"id": "latency", "title": "Inference microbatching", "text": "Combine incoming model requests to improve throughput subject to latency constraints.", "category": "technology"}
