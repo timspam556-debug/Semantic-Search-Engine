@@ -13,3 +13,14 @@ jobs:
       - run: pip install -r requirements.txt
       - run: python -m unittest discover -s tests
       - run: python -m search_engine.evaluate
+  container:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t semantic-search .
+      - run: |
+          docker run -d --name search -p 127.0.0.1:8080:8080 semantic-search
+          curl -fsS --retry 15 --retry-all-errors http://127.0.0.1:8080/health
+          curl -fsS 'http://127.0.0.1:8080/search?q=phishing&mode=bm25&k=1' | python -c 'import json,sys; assert json.load(sys.stdin)["results"][0]["id"]=="phishing"'
+      - if: always()
+        run: docker logs search || true

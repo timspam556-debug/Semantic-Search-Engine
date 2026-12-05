@@ -7,6 +7,7 @@ import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.decomposition import TruncatedSVD
 from sklearn.preprocessing import normalize
+from search_engine.metadata import MetadataIndex
 
 TOKEN = re.compile(r"[^\W_]+", re.UNICODE)
 
@@ -57,7 +58,10 @@ class LatentEncoder:
         self.vectors = normalize(self.svd.fit_transform(matrix))
 
     def score(self, query):
-        q = normalize(self.svd.transform(self.vectorizer.transform([query])))[0]
+        matrix = self.vectorizer.transform([query])
+        if matrix.nnz == 0:
+            return np.zeros(len(self.vectors))
+        q = normalize(self.svd.transform(matrix))[0]
         return self.vectors @ q
 
 class NeuralEncoder:
@@ -65,7 +69,8 @@ class NeuralEncoder:
     def __init__(self, texts, model_name):
         import faiss
         from sentence_transformers import SentenceTransformer
-        self.model = SentenceTransformer(model_name)
+        name, separator, revision = model_name.partition("@")
+        self.model = SentenceTransformer(name, revision=revision if separator else None, device="cpu")
         self.vectors = np.asarray(self.model.encode(texts, normalize_embeddings=True), dtype=np.float32)
         self.index = faiss.IndexFlatIP(self.vectors.shape[1])
         self.index.add(self.vectors)
@@ -93,22 +98,24 @@ class SearchEngine:
         self.ids = [d.id for d in self.docs]
         if not self.docs or len(set(self.ids)) != len(self.docs):
             raise ValueError("documents must have unique IDs")
+        self.metadata = MetadataIndex(self.docs)
         texts = [d.full_text for d in self.docs]
         self.lexical = BM25(texts)
         self.dense = NeuralEncoder(texts, neural_model) if neural_model else LatentEncoder(texts)
         self.reranker = None
         if reranker_model:
             from sentence_transformers import CrossEncoder
-            self.reranker = CrossEncoder(reranker_model)
+            name, separator, revision = reranker_model.partition("@")
+            self.reranker = CrossEncoder(name, revision=revision if separator else None, device="cpu")
 
-    def search(self, query, k=10, mode="hybrid", category=None, pool=50):
+    def search(self, query, k=10, mode="hybrid", category=None, pool=100):
         if not isinstance(query, str) or not query.strip() or len(query)>1000:
             raise ValueError("query must contain 1–1000 characters")
-        if type(k) is not int or not 1<=k<=100 or pool<k:
+        if type(k) is not int or not 1<=k<=100 or type(pool) is not int or not k<=pool<=1000:
             raise ValueError("invalid result count")
         if mode not in {"bm25", "dense", "hybrid"}:
             raise ValueError("unknown retrieval mode")
-        allowed = [i for i,d in enumerate(self.docs) if category is None or d.category==category]
+        allowed = self.metadata.allowed(category)
         lists = []
         for name, encoder in (("bm25",self.lexical),("dense",self.dense)):
             if mode in (name,"hybrid"):

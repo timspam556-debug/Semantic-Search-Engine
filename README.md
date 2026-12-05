@@ -1,64 +1,120 @@
+<p align="center"><img src="docs/assets/banner.svg" alt="Semantic Search Engine" width="100%"></p>
+
 # Semantic Search Engine
 
-Hybrid document retrieval with reproducible ranking evaluation, metadata filtering and a local HTTP API.
+**An experimental information-retrieval system** with lexical retrieval, pretrained dense embeddings, hybrid rank fusion, neural reranking, supervised learning to rank, SQL metadata filters and reproducible evaluation.
 
-**Status: initial working baseline.** The offline baseline is validated; optional neural dependencies and external benchmark results are not yet validated.
+[![CI](https://github.com/timspam556-debug/Semantic-Search-Engine/actions/workflows/ci.yml/badge.svg)](https://github.com/timspam556-debug/Semantic-Search-Engine/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python)
+![FAISS](https://img.shields.io/badge/FAISS-vector%20search-137F83)
+![PyTorch](https://img.shields.io/badge/PyTorch-CPU-EE4C2C?logo=pytorch)
+![Docker](https://img.shields.io/badge/Docker-demo-2496ED?logo=docker)
+![MIT](https://img.shields.io/badge/License-MIT-22C55E)
+
+| Public corpus | Training queries | Test queries |
+|---:|---:|---:|
+| 5,183 | 809 | 300 |
+
+[Benchmark dashboard](docs/dashboard.html) · [Architecture](docs/architecture.md) · [API reference](docs/api.md)
 
 ## Architecture
+
 ```mermaid
-flowchart LR
- Q[Query] --> B[BM25]
- Q --> D[LSA / neural embeddings]
+flowchart TD
+ Q[Query] --> M[SQLite category filter]
+ M --> B[BM25 inverted index]
+ M --> D[LSA / neural embeddings]
  B --> F[Reciprocal rank fusion]
  D --> F
  F --> R[Optional cross-encoder]
  R --> O[Ranked results]
+ F --> L[Pairwise LTR experiment]
+ L --> O
 ```
 
-Metadata filters apply before candidate selection. The offline dense baseline uses TF-IDF and truncated SVD, not a pretrained transformer. The optional neural backend uses Sentence Transformers and exact FAISS inner-product search; it is not an approximate-nearest-neighbor performance benchmark.
+## Quickstart
 
-## Run locally
-
-Python 3.12:
+Python 3.12, no model or dataset downloads required for the synthetic demo.
 
 ```sh
+python -m venv .venv
+# Activate the virtual environment in your shell.
 pip install -r requirements.txt
 python -m unittest discover -s tests
 python -m search_engine.evaluate
 python -m search_engine.api
 ```
 
-In a separate terminal:
-
+In another terminal:
 ```sh
 curl 'http://127.0.0.1:8080/search?q=card%20fraud&mode=hybrid&k=5&category=security'
 ```
 
-Supported modes: bm25, dense, hybrid. The API is a localhost demo.
+## Real benchmark: BEIR SciFact
 
-## Evaluation
-
-The versioned demo contains 24 original synthetic documents and 16 manually specified graded queries. It is a smoke benchmark, not an independent real-world quality estimate.
-
-| Method | NDCG@5 | Recall@5 | MRR@5 |
-|---|---:|---:|---:|
-| BM25 | .481 | .500 | .497 |
-| LSA dense | .441 | .469 | .469 |
-| RRF hybrid | .479 | .500 | .494 |
-
-Hybrid retrieval did not improve NDCG on this tiny benchmark. Results are in `results/demo.json`.
-
-Optional neural experiment (requires model downloads and additional packages):
+Download the official [BEIR SciFact](https://huggingface.co/datasets/BeIR/scifact) split, derived from [SciFact](https://github.com/allenai/scifact). Raw dataset files are not committed. The loader verifies qrels and separates the 809 training queries from 300 held-out queries. Pairwise LTR uses only training judgments; index construction uses the fixed corpus.
 
 ```sh
-pip install -r requirements-neural.txt
-python -m search_engine.evaluate --neural-model sentence-transformers/all-MiniLM-L6-v2 --reranker-model cross-encoder/ms-marco-MiniLM-L-6-v2 --output results/neural.json
+python -m search_engine.download
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2 python -m search_engine.benchmark
 ```
 
-## Next milestones
+| Method | NDCG@10 | Recall@10 | MRR@10 |
+|---|---:|---:|---:|
+| BM25 | .665 | .785 | .633 |
+| LSA dense | .266 | .400 | .230 |
+| RRF hybrid (LSA) | .442 | .642 | .387 |
+| Pairwise LTR (LSA) | .659 | .786 | .624 |
 
-- Public retrieval benchmark with fixed train/dev/test splits and graded judgments.
-- Validate the pretrained neural backend and compare reranker ablations.
-- Learning-to-rank trained only on development data; report held-out evaluation.
-- Approximate FAISS search, index persistence, latency/recall trade-offs and SQL metadata.
-- Docker integration and reproducible performance reports.
+The offline LSA baseline and its fusion are weaker than BM25 on this corpus. LTR improves fusion but does not beat BM25 in NDCG; no improvement claim is made. Exact results and SHA-256 dataset fingerprints: [results/scifact.json](results/scifact.json).
+
+## Neural model experiments
+
+Install CPU PyTorch first, then the tested optional dependency versions:
+
+```sh
+pip install --index-url https://download.pytorch.org/whl/cpu torch==2.8.0
+pip install -r requirements-neural.txt
+python -m search_engine.evaluate --neural-model sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41 --reranker-model cross-encoder/ms-marco-MiniLM-L-6-v2@233902d25c440f23af6f7d6e94d2946bac0bee0a --output results/demo-neural.json
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2 python -m search_engine.benchmark --neural sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41 --output results/scifact-neural.json
+python -m search_engine.rerank_benchmark
+```
+
+The cross-encoder demo was validated on 24 synthetic documents and 16 queries; the subset benchmark uses a deterministic sample of real test queries. The neural models are pretrained, not fine-tuned in this project.
+
+## FAISS: exact vs approximate search
+
+```sh
+pip install -r requirements-ann.txt
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2 python -m search_engine.ann
+```
+
+HNSW with efSearch=64 achieved **99.9% recall versus exact neighbors** on 5,183 LSA vectors and 300 queries; the saved index was reloaded for evaluation. This is vector-neighbor overlap, not relevance recall. Timings exclude embedding generation and are host-dependent. See [results/ann.json](results/ann.json).
+
+## Docker and evaluation dashboard
+
+```sh
+docker build -t semantic-search .
+docker run --rm -p 127.0.0.1:8080:8080 semantic-search
+```
+
+```sh
+python -m search_engine.dashboard
+python -m http.server --directory docs 8000
+```
+
+Open http://localhost:8000/dashboard.html for the aggregate results. CI runs unit and HTTP integration tests plus a separate Docker smoke check. The service is unauthenticated and intended for local demonstration only.
+
+## Repository layout
+
+| Path | Responsibility |
+|---|---|
+| search_engine/retrieval.py | BM25, LSA, FAISS exact, RRF, cross-encoder |
+| search_engine/ltr.py | Pairwise ranking |
+| search_engine/metadata.py | SQLite filter |
+| search_engine/beir.py, benchmark.py | Dataset and evaluation |
+| search_engine/ann.py, rerank_benchmark.py | Index and reranking experiments |
+| search_engine/api.py | Local HTTP serving |
+| docs/, results/, tests/ | Documentation, aggregate reports, tests |
+
+Limitations: a single scientific-retrieval dataset, unjudged candidates treated as negatives for LTR, no online A/B test, and no production SLA or distributed infrastructure. See [architecture notes](docs/architecture.md), [contribution guide](CONTRIBUTING.md), [changelog](CHANGELOG.md) and [license](LICENSE). Third-party models and datasets retain their original terms.

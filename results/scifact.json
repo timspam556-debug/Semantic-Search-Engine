@@ -1,0 +1,41 @@
+{
+  "dataset": "BEIR SciFact",
+  "fingerprints": {
+    "corpus.jsonl": "dec31c8182f3d744c7d2c09423756fd1d17cbef75808db13ba01cc0aab4d1ac6",
+    "qrels/test.tsv": "0864bb985e0ca2367ba217977e72004d549054b2b06666ed9d4825ac7c21284c",
+    "qrels/train.tsv": "a53f2114831916c096b6c37d9e54da68cef4efdcdbd5ed46533601af972acf1d",
+    "queries.jsonl": "8ff84a7c903f722981cd8d595c022660140c51867b27608a6d4910db86080313"
+  },
+  "corpus_size": 5183,
+  "train_queries": 809,
+  "test_queries": 300,
+  "k": 10,
+  "dense_backend": "TF-IDF + LSA",
+  "reranker": null,
+  "methods": {
+    "bm25": {
+      "ndcg": 0.6646598637127541,
+      "recall": 0.7849444444444444,
+      "mrr": 0.6327804232804233,
+      "p95_ms": 67.08015549986612
+    },
+    "dense": {
+      "ndcg": 0.26599525276197616,
+      "recall": 0.4001111111111111,
+      "mrr": 0.2300383597883598,
+      "p95_ms": 12.669652050021796
+    },
+    "hybrid": {
+      "ndcg": 0.44181530610926245,
+      "recall": 0.6422777777777778,
+      "mrr": 0.38700396825396827,
+      "p95_ms": 103.8308267501634
+    },
+    "pairwise_ltr": {
+      "ndcg": 0.6585953593938382,
+      "recall": 0.7862777777777777,
+      "mrr": 0.6239457671957672,
+      "p95_ms": 74.74949759980518
+    }
+  }
+}

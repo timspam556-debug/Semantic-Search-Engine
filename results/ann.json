@@ -1,0 +1,30 @@
+{
+  "vectors": 5183,
+  "dimensions": 64,
+  "queries": 300,
+  "k": 10,
+  "backend": "LSA",
+  "threads": 1,
+  "methods": {
+    "exact": {
+      "recall_vs_exact": 1.0,
+      "p95_ms": 0.18019404990354826
+    },
+    "hnsw_16": {
+      "recall_vs_exact": 0.953,
+      "p95_ms": 0.11710569970091456
+    },
+    "hnsw_32": {
+      "recall_vs_exact": 0.9886666666666666,
+      "p95_ms": 0.05808269997942263
+    },
+    "hnsw_64": {
+      "recall_vs_exact": 0.999,
+      "p95_ms": 0.10462235029535806
+    },
+    "hnsw_128": {
+      "recall_vs_exact": 1.0,
+      "p95_ms": 0.2107277004142816
+    }
+  }
+}
