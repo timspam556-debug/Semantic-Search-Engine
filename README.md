@@ -110,7 +110,16 @@ The paired bootstrap 95% interval for the NDCG difference is [-0.001, 0.136], so
 
 ## Evaluation audit
 
-The official train/test IDs do not overlap, but two test query texts exactly match training queries after case-folding and trimming. The full-test numbers above therefore remain exploratory. Use `--exclude-overlap` to evaluate only the 298 non-overlapping test queries without altering the original training set. The measured offline clean-subset results are in [results/scifact-clean.json](results/scifact-clean.json); BM25 NDCG@10 is 0.666 and LSA-LTR is 0.660. [The overlap report](results/overlap.json) gives rigorous worst-/best-case bounds on the non-overlapping means from the official aggregate metrics; these are not measured confidence intervals. For the neural LTR model, NDCG on the 298 non-overlapping queries is bounded by [0.709, 0.716]; the exact clean neural score has not been measured in this review.
+The official train/test IDs do not overlap, but two test query texts exactly match training queries after case-folding and trimming. The full-test numbers above therefore remain exploratory. Use `--exclude-overlap` to evaluate only the 298 non-overlapping test queries without altering the original training set. The measured offline clean-subset results are in [results/scifact-clean.json](results/scifact-clean.json); BM25 NDCG@10 is 0.666 and LSA-LTR is 0.660. [The overlap report](results/overlap.json) gives rigorous worst-/best-case bounds on the non-overlapping means from the official aggregate metrics; these are not measured confidence intervals. For the neural LTR model, the previous aggregate implied a bound of [0.709, 0.716]. The new clean-subset run measured NDCG@10 **0.71245** (Recall 0.83445, MRR 0.67746), within that bound. The matched pool-50 RRF NDCG was 0.69219, a paired mean gain of 0.02025 (query-resampling 95% interval [0.00334, 0.03724]). See [clean neural report](docs/scifact-neural-clean.md) and [per-query observations](results/scifact-neural-clean.json). These are retrospective measurements on the already-inspected SciFact test split, not a new held-out dataset.
+
+To regenerate separate clean neural results using pinned MiniLM, including per-query scores and rankings for a paired LTR versus pool-50 RRF analysis:
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2 python -m search_engine.benchmark --neural sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41 --exclude-overlap --include-per-query --output results/scifact-neural-clean.json
+```
+
+`paired_analysis` stores the fixed seed, 2,000 bootstrap resamples, paired mean NDCG difference (LTR minus RRF), query IDs, ranked document IDs and their judged grades. Raw corpus/query text and complete qrels are not included. The interval quantifies variation over test queries, not independent datasets or training seeds.
+
 
 The audit also adds a matched RRF candidate depth of 50 and paired query bootstrap to the full-test reports. The official test set has already been examined several times; the audit is retrospective and not an untouched independent confirmation experiment. See [release review](docs/review.md).
 
