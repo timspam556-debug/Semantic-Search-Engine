@@ -15,11 +15,17 @@
 |---:|---:|---:|
 | 5,183 | 809 | 300 |
 
-**Best observed full-test result:** NDCG@10 0.711, Recall@10 0.832 using MiniLM + pairwise LTR.
+**Clean retrospective result (298 queries):** NDCG@10 0.712, Recall@10 0.834 using MiniLM + pairwise LTR. The historical 300-query full-test result is retained below.
 
 [Benchmark dashboard](docs/dashboard.html) · [Architecture](docs/architecture.md) · [API reference](docs/api.md) · [Release review](docs/review.md)
 
 ![Full-test benchmark preview](docs/assets/dashboard-preview.svg)
+
+## Engineering highlights
+
+- **Fuse ranks, not incompatible scores.** BM25 captures exact lexical matches and MiniLM retrieves semantic matches. Reciprocal rank fusion combines their rankings without requiring score calibration. On the clean retrospective SciFact split, RRF at pool 50 reached NDCG@10 0.692 versus 0.666 for BM25 and 0.646 for MiniLM alone. [Retrieval source](search_engine/retrieval.py#L28-L138).
+- **Isolate the ranker's effect.** Pairwise logistic LTR learns from within-query relevance differences over the same 50 fused candidates used by the matched RRF baseline. NDCG@10 rose from 0.692 to 0.712; the paired query-bootstrap mean gain was +0.0203 (95% interval +0.0033 to +0.0372). The ranker cannot recover missing candidates, and unjudged candidates are weak negatives. [Ranker](search_engine/ltr.py#L13-L56) · [Benchmark](search_engine/benchmark.py#L43-L113).
+- **Audit the split before reporting quality.** Two exact normalized test query texts also appeared in training despite disjoint IDs. The reproduced evaluation excludes those queries (298 of 300), retains input fingerprints and records per-query changes. Paraphrases and related claims can still overlap; this is exploratory, not a fresh independent test. [Clean evaluation and failure cases](docs/scifact-neural-clean.md) · [Split audit](search_engine/benchmark.py#L17-L40).
 
 ## Architecture
 
